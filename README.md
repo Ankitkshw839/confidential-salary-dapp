@@ -40,8 +40,9 @@
 ![Main Dashboard](screenshots/dashboard_verifier.png)
 
 ### 3. Live Substrate Blockchain Node & ZK Proof Server
-*(Please save your Docker screenshot as `screenshots/docker_proof.png` and commit it to GitHub to display it here!)*
-
+![Docker Screen](screenshots/docker_proof.png)
+![user vault Screen](screenshots/user_vault.png)
+![employer Screen](screenshots/user_employer.png)
 ---
 
 ## 🧠 How It Works (Privacy Model)
