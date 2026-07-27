@@ -23,7 +23,7 @@
 ## ✨ Features
 
 - **🔒 Zero-Knowledge Privacy Engine**: Uses Midnight's Compact smart contract circuits (`salary.compact`) to evaluate `Salary >= Threshold` entirely inside a zero-knowledge private witness.
-- **🎨 Neo-Brutalist UI Experience**: Designed with e-b-agency aesthetic principles, featuring bold typography, interactive stickers, marquee tickers, and custom vector Web3 cards.
+- **🎨 Neo-Brutalist UI Experience**: Designed with aesthetic principles, featuring bold typography, interactive stickers, marquee tickers, and custom vector Web3 cards.
 - **👤 Employee Analytics & Vault**: Manage private salary credentials safely hidden from public ledgers.
 - **🏦 Verifier Threshold Hub**: Third parties (banks/landlords) can specify dynamic income requirements and receive instant cryptographic verification results.
 - **💼 Employer Credential Issuance**: Employers issue tamper-proof on-chain salary credentials signed with private key signatures.
