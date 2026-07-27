@@ -1,0 +1,23 @@
+{
+  "name": "@midnight-ntwrk/salary-cli",
+  "version": "0.1.0",
+  "author": "IOG",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "module": "./dist/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "salary-cli": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist', {recursive:true, force:true})\" && tsc --project tsconfig.build.json && node -e \"try { fs.cpSync('../contract/src/managed', 'dist/contract/src/managed', {recursive:true}) } catch(e){}\"",
+    "ci": "npm run typecheck && npm run lint && npm run build",
+    "lint": "eslint src",
+    "preprod-remote": "npm run build && node ./dist/salary-cli/src/launcher/preprod.js",
+    "preview-remote": "npm run build && node ./dist/salary-cli/src/launcher/preview.js",
+    "standalone": "npm run build && node ./dist/salary-cli/src/launcher/standalone.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

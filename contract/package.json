@@ -1,0 +1,16 @@
+{
+  "name": "@midnight-ntwrk/salary-contract",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist', {recursive:true, force:true})\" && tsc --project tsconfig.build.json && node -e \"try { fs.cpSync('./src/managed', './dist/managed', {recursive:true}) } catch(e){}\" && node -e \"try { fs.copyFileSync('./src/salary.compact', './dist/salary.compact') } catch(e){}\"",
+    "ci": "npm run typecheck && npm run lint && npm run build && npm run test",
+    "compact": "echo 'Skipped compact compile'",
+    "lint": "eslint src",
+    "prepack": "npm build",
+    "test": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
