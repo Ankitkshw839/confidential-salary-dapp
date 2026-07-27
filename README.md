@@ -36,10 +36,16 @@
 ### 1. Neo-Brutalist Onboarding Experience
 ![Onboarding Screen](screenshots/intro_onboarding.png)
 
-### 2. DApp Main Dashboard (Verifier & Private Vault)
-![Main Dashboard](screenshots/dashboard_verifier.png)
+### 2. Employee Private Vault
+![Employee Vault](screenshots/user_vault.png)
 
-### 3. Live Substrate Blockchain Node & ZK Proof Server
+### 3. Verifier Hub (Threshold Check)
+![Verifier Hub](screenshots/user_verifier.png)
+
+### 4. Employer Console (Credential Issuance)
+![Employer Console](screenshots/user_employer.png)
+
+### 5. Live Substrate Blockchain Node & ZK Proof Server
 ![Docker Proof](screenshots/docker_proof.png)
 
 ---
