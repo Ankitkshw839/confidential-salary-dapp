@@ -6,7 +6,7 @@
 
 ## 🔗 Live Demo & Links
 
-- **Live Vercel Link**: [https://confidential-salary-dapp.vercel.app](https://confidential-salary-dapp.vercel.app) *(Replace with your deployed Vercel URL)*
+- **Live Vercel Link**: [[https://confidential-salary-dapp.vercel.app](https://confidential-salary-dapp-n.vercel.app/)*(Replace with your deployed Vercel URL)*
 - **GitHub Repository**: Public Repository
 
 ---
