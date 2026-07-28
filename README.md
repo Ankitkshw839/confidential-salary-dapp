@@ -15,7 +15,7 @@
 
 | Network Environment | Smart Contract Address | Status |
 | :--- | :--- | :--- |
-| **Local Standalone Node** | `39c9e192f5bc7ff6c6db191bd2c088a001e4a0d26748e1fafc09e95adbd8171d` | **ACTIVE & DEPLOYED ✅** |
+| **Local Standalone Node** | `8512ff795b46440d4d0a996487663cc8bcdbbf29fa15118ba0cb49216ed1054d` | **ACTIVE & DEPLOYED ✅** |
 | **Midnight Preprod Testnet** | `Pending (Deployment ready via salary-cli)` | **READY** |
 
 ---
@@ -31,6 +31,8 @@
 - **📲 Scannable ZK QR Verification Card**: After verification, employees can export a scannable QR code containing the proof hash, contract address, and expiry date — enabling real-world physical verification by banks or landlords.
 - **💱 Multi-Currency Fiat Converter**: Verifiers can set thresholds in USD, EUR, GBP, INR, JPY, or AED. The system auto-converts to USD equivalent before running the ZK circuit, making the DApp globally usable.
 - **⏳ 30-Day Proof Expiry Timer**: Every generated proof comes with a live countdown timer showing exactly when it expires, preventing stale proof reuse and ensuring freshness guarantees.
+- **🎉 Interactive Success Confetti**: Instant visual gratification for successful Zero-Knowledge proofs.
+- **📜 Verification Audit Log**: A dynamic transaction history tracking all past proof generation attempts and their status.
 
 ---
 
@@ -46,6 +48,7 @@
 ![Docker Screen](screenshots/docker_proof.png)
 ![user vault Screen](screenshots/user_vault.png)
 ![employer Screen](screenshots/user_employer.png)
+![contract screen](screenshots/image.png)
 ---
 
 ## 🧠 How It Works (Privacy Model)
