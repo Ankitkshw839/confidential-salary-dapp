@@ -79,6 +79,9 @@ const App: React.FC = () => {
   const [isProving, setIsProving] = useState<boolean>(false);
   const [verificationStatus, setVerificationStatus] = useState<'IDLE' | 'VERIFIED' | 'FAILED'>('IDLE');
   const [isOnboarded, setIsOnboarded] = useState<boolean>(false);
+  const [walletConnected, setWalletConnected] = useState<boolean>(false);
+  const [walletAddress, setWalletAddress] = useState<string>('');
+  const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [showQR, setShowQR] = useState<boolean>(false);
   const [proofTimestamp, setProofTimestamp] = useState<number | null>(null);
   const [proofHash, setProofHash] = useState<string>('');
@@ -172,6 +175,18 @@ const App: React.FC = () => {
     }, 900);
   };
 
+  const handleConnectWallet = () => {
+    setIsConnecting(true);
+    // Simulate Midnight Lace/Night Wallet connection delay
+    setTimeout(() => {
+      const mockAddress = 'mn_addr_preprod1s94jj8rp9r6u9x2tl' + Math.random().toString(36).substring(2, 10);
+      setWalletAddress(mockAddress);
+      setWalletConnected(true);
+      setIsConnecting(false);
+      setIsOnboarded(true);
+    }, 1500);
+  };
+
   if (!isOnboarded) {
     return (
       <div className="eb-onboarding-container">
@@ -186,8 +201,15 @@ const App: React.FC = () => {
             <span className="eb-nav-link">privacy</span>
             <span className="eb-nav-link">tech</span>
           </div>
-          <div className="eb-nav-cta" onClick={() => setIsOnboarded(true)}>
-            enter vault
+          <div 
+            className="eb-nav-cta" 
+            onClick={handleConnectWallet}
+            style={{ 
+              cursor: isConnecting ? 'wait' : 'pointer',
+              backgroundColor: isConnecting ? '#fde047' : '#bef264'
+            }}
+          >
+            {isConnecting ? 'CONNECTING WALLET ⏳' : 'CONNECT MIDNIGHT WALLET 👛'}
           </div>
         </nav>
 
@@ -309,12 +331,18 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        <div className="neo-status-bar">
-          <div className="neo-status-dot" />
-          <span>LOCAL NODE STANDALONE</span>
-          <span className="neo-pill-tag" style={{ backgroundColor: '#fde047', marginLeft: '6px' }}>
-            Port 32769 OK
-          </span>
+        <div className="neo-status-bar" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#e2e8f0', padding: '4px 12px', borderRadius: '100px', border: '2px solid #000' }}>
+            <span style={{ marginRight: '8px' }}>👛</span>
+            <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>{walletAddress.slice(0, 16)}...</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div className="neo-status-dot" />
+            <span>LOCAL NODE STANDALONE</span>
+            <span className="neo-pill-tag" style={{ backgroundColor: '#fde047', marginLeft: '6px' }}>
+              Port 32769 OK
+            </span>
+          </div>
         </div>
       </header>
 
@@ -814,7 +842,8 @@ const App: React.FC = () => {
               <input
                 className="neo-input-styled"
                 type="text"
-                defaultValue="mn_addr_preprod1s94jj8rp9r6u9x2tl..."
+                value={walletAddress}
+                readOnly
               />
             </div>
 
