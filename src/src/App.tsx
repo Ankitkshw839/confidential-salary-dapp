@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './index.css';
 import { QRCodeSVG } from 'qrcode.react';
+import confetti from 'canvas-confetti';
 
 const CONTRACT_ADDRESS = "39c9e192f5bc7ff6c6db191bd2c088a001e4a0d26748e1fafc09e95adbd8171d";
 
@@ -83,6 +84,9 @@ const App: React.FC = () => {
   const [proofHash, setProofHash] = useState<string>('');
   const [currency, setCurrency] = useState<string>('USD');
   const [expirySeconds, setExpirySeconds] = useState<number>(0);
+  
+  // Audit Log State
+  const [auditLog, setAuditLog] = useState<Array<{ timestamp: number; threshold: number; status: 'VERIFIED' | 'FAILED'; hash: string }>>([]);
 
   // Hardcoded private salary in user's private state for demo
   const userPrivateSalary = 100000;
@@ -140,12 +144,29 @@ const App: React.FC = () => {
           setIsProving(false);
           const hash = generateProofHash();
           setProofHash(hash);
-          setProofTimestamp(Date.now());
+          const now = Date.now();
+          setProofTimestamp(now);
+          
+          let newStatus: 'VERIFIED' | 'FAILED' = 'FAILED';
           if (userPrivateSalary >= thresholdInUSD) {
-            setVerificationStatus('VERIFIED');
-          } else {
-            setVerificationStatus('FAILED');
+            newStatus = 'VERIFIED';
+            confetti({
+              particleCount: 150,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ['#4ade80', '#fde047', '#000000']
+            });
           }
+          
+          setVerificationStatus(newStatus);
+          
+          // Add to audit log
+          setAuditLog(prev => [{
+            timestamp: now,
+            threshold: thresholdInUSD,
+            status: newStatus,
+            hash
+          }, ...prev].slice(0, 5)); // keep last 5
         }, 1200);
       }, 1000);
     }, 900);
@@ -604,6 +625,44 @@ const App: React.FC = () => {
                   <p style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '4px', color: '#fff' }}>
                     Your private salary does not meet the requested threshold of {currencyInfo.symbol}{threshold.toLocaleString()}. No proof was generated.
                   </p>
+                </div>
+              )}
+              
+              {/* Audit History Log */}
+              {auditLog.length > 0 && (
+                <div style={{ marginTop: '24px', borderTop: '3px solid #000', paddingTop: '16px' }}>
+                  <div style={{ fontWeight: 900, fontSize: '1.05rem', marginBottom: '12px' }}>
+                    📜 Verification Audit Log
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {auditLog.map((log, idx) => (
+                      <div key={idx} style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'center',
+                        backgroundColor: log.status === 'VERIFIED' ? '#f0fdf4' : '#fef2f2',
+                        border: '2px solid #000',
+                        padding: '10px 12px',
+                        borderRadius: '8px'
+                      }}>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800 }}>{new Date(log.timestamp).toLocaleTimeString()}</span>
+                          <span style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: '#64748b' }}>{log.hash.slice(0, 16)}...</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.85rem' }}>${log.threshold.toLocaleString()}</span>
+                          <span className="neo-pill-tag" style={{ 
+                            backgroundColor: log.status === 'VERIFIED' ? '#4ade80' : '#f87171',
+                            color: log.status === 'VERIFIED' ? '#000' : '#fff',
+                            fontSize: '0.7rem',
+                            padding: '4px 8px'
+                          }}>
+                            {log.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
