@@ -17,5 +17,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "preview": "vite preview",
     "prepack": "yarn build"
+  },
+  "dependencies": {
+    "qrcode.react": "^4.2.0"
   }
 }

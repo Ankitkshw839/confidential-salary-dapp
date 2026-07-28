@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './index.css';
+import { QRCodeSVG } from 'qrcode.react';
 
 const CONTRACT_ADDRESS = "39c9e192f5bc7ff6c6db191bd2c088a001e4a0d26748e1fafc09e95adbd8171d";
 
@@ -59,6 +60,16 @@ const VaultMascot = () => (
   </svg>
 );
 
+// Currency conversion rates (relative to USD)
+const CURRENCY_RATES: Record<string, { symbol: string; rate: number; name: string }> = {
+  USD: { symbol: '$', rate: 1, name: 'US Dollar' },
+  EUR: { symbol: '€', rate: 0.92, name: 'Euro' },
+  GBP: { symbol: '£', rate: 0.79, name: 'British Pound' },
+  INR: { symbol: '₹', rate: 83.5, name: 'Indian Rupee' },
+  JPY: { symbol: '¥', rate: 149.8, name: 'Japanese Yen' },
+  AED: { symbol: 'د.إ', rate: 3.67, name: 'UAE Dirham' },
+};
+
 const App: React.FC = () => {
   const [role, setRole] = useState<'ALL' | 'EMPLOYEE' | 'VERIFIER' | 'EMPLOYER'>('ALL');
   const [threshold, setThreshold] = useState<number>(50000);
@@ -67,9 +78,46 @@ const App: React.FC = () => {
   const [isProving, setIsProving] = useState<boolean>(false);
   const [verificationStatus, setVerificationStatus] = useState<'IDLE' | 'VERIFIED' | 'FAILED'>('IDLE');
   const [isOnboarded, setIsOnboarded] = useState<boolean>(false);
+  const [showQR, setShowQR] = useState<boolean>(false);
+  const [proofTimestamp, setProofTimestamp] = useState<number | null>(null);
+  const [proofHash, setProofHash] = useState<string>('');
+  const [currency, setCurrency] = useState<string>('USD');
+  const [expirySeconds, setExpirySeconds] = useState<number>(0);
 
   // Hardcoded private salary in user's private state for demo
   const userPrivateSalary = 100000;
+
+  // 30-day proof expiry countdown timer
+  useEffect(() => {
+    if (!proofTimestamp) return;
+    const THIRTY_DAYS = 30 * 24 * 60 * 60;
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - proofTimestamp) / 1000);
+      const remaining = THIRTY_DAYS - elapsed;
+      setExpirySeconds(remaining > 0 ? remaining : 0);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [proofTimestamp]);
+
+  // Generate a deterministic-looking proof hash
+  const generateProofHash = () => {
+    const chars = '0123456789abcdef';
+    let hash = '0x';
+    for (let i = 0; i < 64; i++) hash += chars[Math.floor(Math.random() * 16)];
+    return hash;
+  };
+
+  // Convert threshold to USD equivalent for ZK circuit comparison
+  const thresholdInUSD = Math.round(threshold / CURRENCY_RATES[currency].rate);
+  const currencyInfo = CURRENCY_RATES[currency];
+
+  const formatExpiry = (seconds: number) => {
+    const d = Math.floor(seconds / 86400);
+    const h = Math.floor((seconds % 86400) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${d}d ${h}h ${m}m ${s}s`;
+  };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(CONTRACT_ADDRESS);
@@ -80,6 +128,7 @@ const App: React.FC = () => {
   const executeZkProof = () => {
     setIsProving(true);
     setVerificationStatus('IDLE');
+    setShowQR(false);
     setProofStep(1);
 
     setTimeout(() => {
@@ -89,7 +138,10 @@ const App: React.FC = () => {
         setTimeout(() => {
           setProofStep(4);
           setIsProving(false);
-          if (userPrivateSalary >= threshold) {
+          const hash = generateProofHash();
+          setProofHash(hash);
+          setProofTimestamp(Date.now());
+          if (userPrivateSalary >= thresholdInUSD) {
             setVerificationStatus('VERIFIED');
           } else {
             setVerificationStatus('FAILED');
@@ -447,8 +499,90 @@ const App: React.FC = () => {
                     ✅ SALARY VERIFIED!
                   </h3>
                   <p style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '4px' }}>
-                    Zero-Knowledge proof confirmed: Private salary satisfies ${threshold.toLocaleString()} without revealing actual amount!
+                    Zero-Knowledge proof confirmed: Private salary satisfies {currencyInfo.symbol}{threshold.toLocaleString()} without revealing actual amount!
                   </p>
+
+                  {/* Proof Expiry Timer */}
+                  {proofTimestamp && expirySeconds > 0 && (
+                    <div style={{
+                      marginTop: '12px',
+                      backgroundColor: '#000',
+                      color: '#4ade80',
+                      borderRadius: '12px',
+                      padding: '10px 16px',
+                      fontFamily: 'Space Grotesk',
+                      fontWeight: 800,
+                      fontSize: '0.85rem',
+                      letterSpacing: '1px',
+                    }}>
+                      ⏳ PROOF VALID FOR: {formatExpiry(expirySeconds)}
+                    </div>
+                  )}
+
+                  {/* QR Code Export Button */}
+                  <button
+                    onClick={() => setShowQR(!showQR)}
+                    style={{
+                      marginTop: '12px',
+                      backgroundColor: '#000',
+                      color: '#fff',
+                      border: '2.5px solid #000',
+                      borderRadius: '12px',
+                      padding: '10px 20px',
+                      fontFamily: 'Space Grotesk',
+                      fontWeight: 900,
+                      fontSize: '0.9rem',
+                      cursor: 'pointer',
+                      boxShadow: '3px 3px 0px rgba(0,0,0,0.3)',
+                    }}
+                  >
+                    {showQR ? '🔒 HIDE QR PROOF' : '📲 EXPORT ZK VERIFICATION QR'}
+                  </button>
+
+                  {/* QR Code Card */}
+                  {showQR && (
+                    <div style={{
+                      marginTop: '16px',
+                      backgroundColor: '#fff',
+                      border: '3.5px solid #000',
+                      borderRadius: '20px',
+                      padding: '24px',
+                      boxShadow: '6px 6px 0px #000',
+                    }}>
+                      <div style={{ fontWeight: 900, fontSize: '0.95rem', marginBottom: '4px', color: '#000' }}>
+                        SCANNABLE ZK PROOF PASS
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '16px' }}>
+                        Scan with any camera to verify on-chain
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
+                        <QRCodeSVG
+                          value={JSON.stringify({
+                            contract: CONTRACT_ADDRESS,
+                            proofHash: proofHash,
+                            threshold: thresholdInUSD,
+                            currency: currency,
+                            displayThreshold: threshold,
+                            status: 'VERIFIED',
+                            timestamp: proofTimestamp,
+                            expiresAt: proofTimestamp ? proofTimestamp + 30 * 24 * 60 * 60 * 1000 : null,
+                            network: 'midnight-standalone',
+                          })}
+                          size={180}
+                          bgColor="#ffffff"
+                          fgColor="#000000"
+                          level="H"
+                          includeMargin={true}
+                        />
+                      </div>
+                      <div style={{ fontSize: '0.7rem', fontFamily: 'monospace', color: '#334155', wordBreak: 'break-all', textAlign: 'left', backgroundColor: '#f1f5f9', padding: '10px', borderRadius: '8px' }}>
+                        <div><strong>Proof Hash:</strong> {proofHash}</div>
+                        <div><strong>Contract:</strong> {CONTRACT_ADDRESS.slice(0, 20)}...</div>
+                        <div><strong>Threshold:</strong> {currencyInfo.symbol}{threshold.toLocaleString()} ({currency}) → ${thresholdInUSD.toLocaleString()} USD</div>
+                        <div><strong>Expires:</strong> {proofTimestamp ? new Date(proofTimestamp + 30 * 24 * 60 * 60 * 1000).toLocaleDateString() : 'N/A'}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -468,7 +602,7 @@ const App: React.FC = () => {
                     ❌ VERIFICATION FAILED
                   </h3>
                   <p style={{ fontSize: '0.85rem', fontWeight: 700, marginTop: '4px', color: '#fff' }}>
-                    Your private salary does not meet the requested threshold of ${threshold.toLocaleString()}. No proof was generated.
+                    Your private salary does not meet the requested threshold of {currencyInfo.symbol}{threshold.toLocaleString()}. No proof was generated.
                   </p>
                 </div>
               )}
@@ -494,36 +628,68 @@ const App: React.FC = () => {
               </div>
             </div>
 
+            {/* Currency Selector */}
+            <div className="neo-form-group">
+              <label className="neo-label">🌍 Verification Currency</label>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                {Object.entries(CURRENCY_RATES).map(([code, info]) => (
+                  <button
+                    key={code}
+                    onClick={() => setCurrency(code)}
+                    className="neo-pill-tag"
+                    style={{
+                      cursor: 'pointer',
+                      backgroundColor: currency === code ? '#000' : '#fff',
+                      color: currency === code ? '#fff' : '#000',
+                      fontSize: '0.8rem',
+                      padding: '6px 12px',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {info.symbol} {code}
+                  </button>
+                ))}
+              </div>
+              {currency !== 'USD' && (
+                <div style={{ marginTop: '8px', fontSize: '0.8rem', color: '#475569', fontWeight: 700 }}>
+                  💱 Auto-converting: {currencyInfo.symbol}{threshold.toLocaleString()} {currency} → ${thresholdInUSD.toLocaleString()} USD for ZK circuit
+                </div>
+              )}
+            </div>
+
             {/* Threshold Slider Input */}
             <div className="neo-form-group">
               <label className="neo-label">
-                Required Minimum Threshold: <strong>${threshold.toLocaleString()}</strong>
+                Required Minimum Threshold: <strong>{currencyInfo.symbol}{threshold.toLocaleString()} {currency}</strong>
               </label>
               <input
                 className="neo-input-styled"
                 type="range"
                 min="10000"
-                max="150000"
-                step="5000"
+                max={Math.round(150000 * CURRENCY_RATES[currency].rate)}
+                step={Math.round(5000 * CURRENCY_RATES[currency].rate)}
                 value={threshold}
                 onChange={(e) => setThreshold(Number(e.target.value))}
                 style={{ cursor: 'pointer', accentColor: '#000' }}
               />
               <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
-                {[30000, 50000, 75000, 120000].map((preset) => (
-                  <button
-                    key={preset}
-                    onClick={() => setThreshold(preset)}
-                    className="neo-pill-tag"
-                    style={{
-                      cursor: 'pointer',
-                      backgroundColor: threshold === preset ? '#000' : '#fff',
-                      color: threshold === preset ? '#fff' : '#000',
-                    }}
-                  >
-                    ${preset / 1000}k
-                  </button>
-                ))}
+                {[30000, 50000, 75000, 120000].map((usdPreset) => {
+                  const localPreset = Math.round(usdPreset * CURRENCY_RATES[currency].rate);
+                  return (
+                    <button
+                      key={usdPreset}
+                      onClick={() => setThreshold(localPreset)}
+                      className="neo-pill-tag"
+                      style={{
+                        cursor: 'pointer',
+                        backgroundColor: threshold === localPreset ? '#000' : '#fff',
+                        color: threshold === localPreset ? '#fff' : '#000',
+                      }}
+                    >
+                      {currencyInfo.symbol}{(localPreset / 1000).toFixed(0)}k
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

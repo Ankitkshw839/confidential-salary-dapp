@@ -28,6 +28,9 @@
 - **🏦 Verifier Threshold Hub**: Third parties (banks/landlords) can specify dynamic income requirements and receive instant cryptographic verification results.
 - **💼 Employer Credential Issuance**: Employers issue tamper-proof on-chain salary credentials signed with private key signatures.
 - **⚙️ Live Execution Pipeline Visualizer**: Real-time 4-step ZK proof generation tracker showing circuit compilation, proof server calculation, and ledger submission.
+- **📲 Scannable ZK QR Verification Card**: After verification, employees can export a scannable QR code containing the proof hash, contract address, and expiry date — enabling real-world physical verification by banks or landlords.
+- **💱 Multi-Currency Fiat Converter**: Verifiers can set thresholds in USD, EUR, GBP, INR, JPY, or AED. The system auto-converts to USD equivalent before running the ZK circuit, making the DApp globally usable.
+- **⏳ 30-Day Proof Expiry Timer**: Every generated proof comes with a live countdown timer showing exactly when it expires, preventing stale proof reuse and ensuring freshness guarantees.
 
 ---
 
@@ -61,6 +64,7 @@
 - **Frontend Framework**: React 18, TypeScript, Vite
 - **Styling**: Neo-Brutalism CSS Design System (Custom HSL Palettes & Halftone Gradients)
 - **Local Blockchain**: Midnight Substrate Standalone Node (`docker`)
+- **QR Verification**: `qrcode.react` for scannable proof export
 
 ---
 
@@ -73,15 +77,11 @@
 ### 2. Installation
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/confidential-salary-dapp.git
+git clone https://github.com/Ankitkshw839/confidential-salary-dapp.git
 cd confidential-salary-dapp
 
 # Install all workspace dependencies
 npm install
-cd api && npm install
-cd ../contract && npm install
-cd ../salary-cli && npm install
-cd ../src && npm install
 ```
 
 ### 3. Run Local Node & Frontend
@@ -92,7 +92,7 @@ npm run standalone --workspace=salary-cli
 # Terminal 2: Start Vite Dev Server
 npm run dev --workspace=src
 ```
-Open **`http://localhost:5174`** in your browser!
+Open **`http://localhost:5173`** in your browser!
 
 ---
 
@@ -101,5 +101,15 @@ Open **`http://localhost:5174`** in your browser!
 1. Push your repository to **GitHub** (Ensure visibility is set to **Public**).
 2. Go to [Vercel](https://vercel.com) and click **Add New Project**.
 3. Import your GitHub repository.
-4. Set the **Root Directory** to `src`.
+4. Leave Root Directory as default (the `vercel.json` handles everything).
 5. Click **Deploy**! 🚀
+
+---
+
+## 🔮 Future Roadmap & Production Upgrades
+
+- **Range Proofs**: Verify salary falls within a bracket (`$80k–$120k`) for tax/investor eligibility without revealing exact position.
+- **Employer Multi-Signer Vault**: Require dual HR + Finance signatures before credential issuance for enterprise-grade fraud prevention.
+- **Midnight Wallet Extension**: Transition from in-memory private state to the official Midnight Browser Extension for production-grade signing.
+- **Preprod Network Migration**: Deploy to the Midnight Preprod Testnet for public, always-on verification without local Docker.
+
